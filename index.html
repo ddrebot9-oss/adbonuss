@@ -4,8 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AdBonus — Монети за рекламу</title>
-<script src="https://telegram.org"></script>
-<script src="https://adsgram.ai"></script>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #121212; color: #fff; margin: 0; padding: 16px; }
 .card { background: #1e1e24; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
@@ -21,6 +19,32 @@ button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-siz
 .tab.active { background: #6c5ce7; }
 .hidden { display: none; }
 </style>
+<script>
+  let tg = null;
+  let AdController = null;
+
+  function initScripts() {
+    const s1 = document.createElement('script');
+    s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+    s1.onload = () => {
+      if (window.Telegram && window.Telegram.WebApp) {
+        tg = window.Telegram.WebApp;
+        tg.expand();
+      }
+    };
+    document.head.appendChild(s1);
+
+    const s2 = document.createElement('script');
+    s2.src = 'https://' + 'sad.adsgram.ai/js/sad.min.js';
+    s2.onload = () => {
+      if (window.Adsgram) {
+        AdController = window.Adsgram.init({ blockId: "66352" });
+      }
+    };
+    document.head.appendChild(s2);
+  }
+  initScripts();
+</script>
 </head>
 <body>
 
@@ -71,14 +95,6 @@ button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-siz
 </div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) tg.expand();
-
-let AdController = null;
-if (window.Adsgram) {
-  AdController = window.Adsgram.init({ blockId: "66352" });
-}
-
 let coins = parseInt(localStorage.getItem('adbonus_coins') || '0', 10);
 document.getElementById('coins').innerText = coins;
 
@@ -111,7 +127,7 @@ function watchVideoAd() {
     AdController = window.Adsgram.init({ blockId: "66352" });
   }
   if (!AdController) {
-    notify('Не вдалося завантажити AdsGram SDK. Перевірте інтернет або вимкніть блокувальник реклами.');
+    notify('Скрипт AdsGram ще вантажиться або блокується мережею. Зачекайте 2 сек і спробуйте ще раз.');
     return;
   }
   AdController.show().then((result) => {
@@ -121,13 +137,13 @@ function watchVideoAd() {
       notify('Потрібно додивитися рекламу до кінця!');
     }
   }).catch((error) => {
-    const reason = (error && error.description) ? error.description : 'блок ще на модерації або немає реклами для вашого регіону';
-    notify('Статус AdsGram: ' + reason);
+    const reason = (error && error.description) ? error.description : JSON.stringify(error);
+    notify('Відповідь AdsGram: ' + reason);
   });
 }
 
 function visitSponsor() {
-  const sponsorUrl = 'https://t.me';
+  const sponsorUrl = 'https://' + 't.me/adbonus_pay_2026_bot';
   if (tg && tg.openTelegramLink) {
     tg.openTelegramLink(sponsorUrl);
   } else {
@@ -151,7 +167,7 @@ function buyItem(title, price) {
 
 function copyRef() {
   const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : '0';
-  const link = 'https://t.me' + userId;
+  const link = 'https://' + 't.me/adbonus_pay_2026_bot?start=' + userId;
   navigator.clipboard.writeText(link);
   notify('Посилання скопійовано:\n' + link);
 }
