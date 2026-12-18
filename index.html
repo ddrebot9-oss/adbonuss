@@ -1,124 +1,174 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdBonus — Монети за рекламу</title>
-  <script src="https://telegram.org"></script>
-  <!-- Сюди вставимо скрипт AdsGram / Monetag -->
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #121212; color: #fff; margin: 0; padding: 16px; }
-    .card { background: #1e1e24; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .balance-box { text-align: center; background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
-    .balance-num { font-size: 36px; font-weight: 800; margin: 6px 0; }
-    h3 { margin: 0 0 8px 0; font-size: 17px; }
-    p { margin: 0 0 12px 0; font-size: 14px; color: #b2bec3; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: #00b894; color: #fff; }
-    .btn-purple { background: #6c5ce7; }
-    .btn-orange { background: #e17055; }
-    .tab-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { flex: 1; padding: 10px; background: #2d3436; font-size: 13px; }
-    .tab.active { background: #6c5ce7; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AdBonus — Монети за рекламу</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #121212; color: #fff; margin: 0; padding: 16px; }
+.card { background: #1e1e24; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.balance-box { text-align: center; background: linear-gradient(135deg, #2b2b36, #1e1e24); }
+.balance-num { font-size: 36px; font-weight: 800; margin: 6px 0; color: #ffd700; }
+h3 { margin: 0 0 8px 0; font-size: 17px; }
+p { margin: 0 0 12px 0; font-size: 14px; color: #b2bec3; }
+button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; color: #fff; background: #2ea6ff; cursor: pointer; }
+.btn-purple { background: #6c5ce7; }
+.btn-orange { background: #e17055; }
+.tab-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab { flex: 1; padding: 10px; background: #2d3436; font-size: 13px; border-radius: 10px; }
+.tab.active { background: #6c5ce7; }
+.hidden { display: none; }
+</style>
+<script>
+function loadScript(src, onload) {
+  const s = document.createElement('script');
+  s.src = src;
+  if (onload) s.onload = onload;
+  document.head.appendChild(s);
+}
+
+let tg = null;
+let AdController = null;
+
+loadScript('https://telegram.org' + '/js/telegram-web-app.js', () => {
+  if (window.Telegram && window.Telegram.WebApp) {
+    tg = window.Telegram.WebApp;
+    tg.expand();
+  }
+});
+
+loadScript('https://adsgram.ai' + '/js/sad.min.js', () => {
+  if (window.Adsgram) {
+    AdController = window.Adsgram.init({ blockId: "66352" });
+  }
+});
+</script>
 </head>
 <body>
 
-  <div class="card balance-box">
-    <div>Ваш баланс</div>
-    <div class="balance-num"><span id="coins">0</span> 🪙</div>
-    <div style="font-size:13px;">Дивіться рекламу та обмінюйте монети на парфуми</div>
+<div class="card balance-box">
+  <div>Ваш баланс</div>
+  <div class="balance-num"><span id="coins">0</span> 🪙</div>
+  <div style="font-size:13px; color:#aaa;">Дивіться рекламу та обмінюйте монети</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('earn', this)">💰 Заробити</button>
+  <button class="tab" onclick="showTab('shop', this)">🎁 Призи</button>
+  <button class="tab" onclick="showTab('ref', this)">👥 Друзі</button>
+</div>
+
+<div id="tab-earn">
+  <div class="card">
+    <h3>🎥 Відеореклама</h3>
+    <p>Перегляньте коротке оголошення до кінця та отримайте +15 монет</p>
+    <button class="btn-purple" onclick="watchVideoAd()">Дивитись відео (+15 🪙)</button>
   </div>
-
-  <div class="tab-bar">
-    <button class="tab active" onclick="showTab('ads', this)">🎬 Реклама</button>
-    <button class="tab" onclick="showTab('shop', this)">🌸 Парфуми</button>
-    <button class="tab" onclick="showTab('ref', this)">👥 Друзі</button>
+  <div class="card">
+    <h3>🔗 Перехід на сайт рекламодавця</h3>
+    <p>Відкрийте сайт партнера та отримайте +10 монет</p>
+    <button class="btn-orange" onclick="visitSponsor()">Перейти за посиланням (+10 🪙)</button>
   </div>
+</div>
 
-  <div id="tab-ads">
-    <div class="card">
-      <h3>🎬 Відеореклама (партнерська мережа)</h3>
-      <p>Подивіться короткий ролик до кінця та отримайте <b>+15 🪙</b>.</p>
-      <button onclick="watchVideoAd()">Дивитись відео (+15 🪙)</button>
-    </div>
-
-    <div class="card">
-      <h3>🔗 Перехід на сайт рекламодавця</h3>
-      <p>Відкрийте сторінку спонсора на 10 секунд — нарахуємо <b>+10 🪙</b>.</p>
-      <button class="btn-purple" onclick="visitSponsor('https://t.me', 10)">Перейти за посиланням (+10 🪙)</button>
-    </div>
+<div id="tab-shop" class="hidden">
+  <div class="card">
+    <h3>🌸 Тестер парфумів (10 мл)</h3>
+    <p>Ціна: 500 монет</p>
+    <button onclick="buyItem('Тестер парфумів', 500)">Обміняти за 500 🪙</button>
   </div>
-
-  <div id="tab-shop" class="hidden">
-    <div class="card">
-      <h3>🌸 Пробник аромату 3 мл</h3>
-      <p>Обміняйте <b>500 🪙</b> на пробник нішевого або люксового аромату.</p>
-      <button class="btn-orange" onclick="buyItem('Пробник 3 мл', 500)">Забрати за 500 🪙</button>
-    </div>
-    <div class="card">
-      <h3>🎟 Знижка 20% на флакон</h3>
-      <p>Промокод на покупку будь-яких парфумів із нашого каталогу.</p>
-      <button class="btn-orange" onclick="buyItem('Знижка 20%', 300)">Обміняти за 300 🪙</button>
-    </div>
+  <div class="card">
+    <h3>💸 Вивід на карту / крипто (5$)</h3>
+    <p>Ціна: 1000 монет</p>
+    <button onclick="buyItem('Вивід 5$', 1000)">Обміняти за 1000 🪙</button>
   </div>
+</div>
 
-  <div id="tab-ref" class="hidden">
-    <div class="card">
-      <h3>👥 Запрошуй друзів</h3>
-      <p>Надішли своє посилання друзям та отримуй бонуси за кожного!</p>
-      <button class="btn-purple" onclick="copyRef()">Скопіювати посилання</button>
-    </div>
+<div id="tab-ref" class="hidden">
+  <div class="card">
+    <h3>👥 Запрошуйте друзів</h3>
+    <p>Отримуйте +50 монет за кожного друга, який запустить бота за вашим посиланням!</p>
+    <button class="btn-purple" onclick="copyRef()">📋 Скопіювати посилання</button>
   </div>
+</div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+<script>
+let coins = parseInt(localStorage.getItem('adbonus_coins') || '0', 10);
+document.getElementById('coins').innerText = coins;
 
-    let coins = parseInt(localStorage.getItem('adbonus_coins') || '0', 10);
-    document.getElementById('coins').innerText = coins;
+function notify(msg) {
+  if (tg && tg.showAlert) {
+    tg.showAlert(msg);
+  } else {
+    alert(msg);
+  }
+}
 
-    function addCoins(amount) {
-      coins += amount;
-      localStorage.setItem('adbonus_coins', coins);
-      document.getElementById('coins').innerText = coins;
-      tg.showAlert('Нараховано +' + amount + ' монет! 🪙');
+function showTab(name, btn) {
+  document.getElementById('tab-earn').classList.add('hidden');
+  document.getElementById('tab-shop').classList.add('hidden');
+  document.getElementById('tab-ref').classList.add('hidden');
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function addCoins(amount) {
+  coins += amount;
+  localStorage.setItem('adbonus_coins', coins);
+  document.getElementById('coins').innerText = coins;
+  notify('Нараховано +' + amount + ' монет!');
+}
+
+function watchVideoAd() {
+  if (!AdController) {
+    if (window.Adsgram) {
+      AdController = window.Adsgram.init({ blockId: "66352" });
+    } else {
+      notify('Рекламний модуль ще завантажується, натисніть ще раз через 2 секунди.');
+      return;
     }
-
-    function showTab(name, btn) {
-      ['ads', 'shop', 'ref'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    function watchVideoAd() {
-      tg.showAlert('Тестовий режим: чекаємо ID блоку AdsGram або Monetag!');
+  }
+  AdController.show().then((result) => {
+    if (result && result.done) {
       addCoins(15);
+    } else {
+      notify('Потрібно додивитися рекламу до кінця!');
     }
+  }).catch(() => {
+    notify('Реклама зараз недоступна або ще проходить модерацію в AdsGram. Спробуйте пізніше!');
+  });
+}
 
-    function visitSponsor(url, reward) {
-      tg.openLink(url);
-      setTimeout(() => addCoins(reward), 5000);
-    }
+function visitSponsor() {
+  const sponsorUrl = 'https://t.me' + '/adbonus_pay_2026_bot';
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(sponsorUrl);
+  } else {
+    window.open(sponsorUrl, '_blank');
+  }
+  setTimeout(() => {
+    addCoins(10);
+  }, 3000);
+}
 
-    function buyItem(title, price) {
-      if (coins < price) {
-        tg.showAlert('Недостатньо монет! Потрібно ' + price + ' 🪙.');
-        return;
-      }
-      coins -= price;
-      localStorage.setItem('adbonus_coins', coins);
-      document.getElementById('coins').innerText = coins;
-      tg.showAlert('Заявку на «' + title + '» прийнято! Напишіть менеджеру в чат.');
-    }
+function buyItem(title, price) {
+  if (coins < price) {
+    notify('Недостатньо монет! Потрібно: ' + price);
+    return;
+  }
+  coins -= price;
+  localStorage.setItem('adbonus_coins', coins);
+  document.getElementById('coins').innerText = coins;
+  notify('Заявку на «' + title + '» прийнято!');
+}
 
-    function copyRef() {
-      const userId = tg.initDataUnsafe?.user?.id || 'promo';
-      const link = 'https://t.me' + userId;
-      navigator.clipboard.writeText(link);
-      tg.showAlert('Посилання скопійовано:\n' + link);
-    }
-  </script>
+function copyRef() {
+  const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : '0';
+  const link = 'https://t.me' + '/adbonus_pay_2026_bot?start=' + userId;
+  navigator.clipboard.writeText(link);
+  notify('Посилання скопійовано:\n' + link);
+}
+</script>
 </body>
 </html>
