@@ -63,8 +63,8 @@ button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-siz
 <div id="tab-earn">
   <div class="card">
     <h3>🎥 Відеореклама</h3>
-    <p>Перегляньте коротке оголошення до кінця та отримайте +15 монет</p>
-    <button class="btn-purple" onclick="watchVideoAd()">Дивитись відео (+15 🪙)</button>
+    <p>Перегляньте коротке оголошення до кінця та отримайте +10 монет</p>
+    <button class="btn-purple" onclick="watchVideoAd()">Дивитись відео (+10 🪙)</button>
   </div>
   <div class="card">
     <h3>🔗 Перехід на сайт рекламодавця</h3>
@@ -75,14 +75,19 @@ button { width: 100%; padding: 12px; border: none; border-radius: 12px; font-siz
 
 <div id="tab-shop" class="hidden">
   <div class="card">
-    <h3>🌸 Тестер парфумів (10 мл)</h3>
-    <p>Ціна: 500 монет</p>
-    <button onclick="buyItem('Тестер парфумів', 500)">Обміняти за 500 🪙</button>
+    <h3>🎟 Промокод на знижку 20%</h3>
+    <p>Знижка на замовлення парфумів у партнерському каталозі. Ціна: 500 монет</p>
+    <button onclick="buyItem('Промокод на знижку 20%', 500)">Обміняти за 500 🪙</button>
   </div>
   <div class="card">
-    <h3>💸 Вивід на карту / крипто (5$)</h3>
-    <p>Ціна: 1000 монет</p>
-    <button onclick="buyItem('Вивід 5$', 1000)">Обміняти за 1000 🪙</button>
+    <h3>🌸 Безкоштовний пробник (2 мл) до замовлення</h3>
+    <p>Додамо до вашого основного замовлення. Ціна: 2 500 монет</p>
+    <button onclick="buyItem('Пробник 2 мл до замовлення', 2500)">Обміняти за 2 500 🪙</button>
+  </div>
+  <div class="card">
+    <h3>🎁 Тестер парфумів (10 мл) з доставкою</h3>
+    <p>Повноцінний відливант преміум-аромату. Ціна: 50 000 монет</p>
+    <button class="btn-purple" onclick="buyItem('Тестер парфумів 10 мл', 50000)">Обміняти за 50 000 🪙</button>
   </div>
 </div>
 
@@ -127,18 +132,17 @@ function watchVideoAd() {
     AdController = window.Adsgram.init({ blockId: "66352" });
   }
   if (!AdController) {
-    notify('Скрипт AdsGram ще вантажиться або блокується мережею. Зачекайте 2 сек і спробуйте ще раз.');
+    notify('Рекламний модуль ще завантажується, натисніть ще раз через 2 секунди.');
     return;
   }
   AdController.show().then((result) => {
     if (result && result.done) {
-      addCoins(15);
+      addCoins(10);
     } else {
       notify('Потрібно додивитися рекламу до кінця!');
     }
-  }).catch((error) => {
-    const reason = (error && error.description) ? error.description : JSON.stringify(error);
-    notify('Відповідь AdsGram: ' + reason);
+  }).catch(() => {
+    notify('Реклама зараз на модерації в AdsGram або тимчасово недоступна. Спробуйте пізніше!');
   });
 }
 
@@ -162,7 +166,7 @@ function buyItem(title, price) {
   coins -= price;
   localStorage.setItem('adbonus_coins', coins);
   document.getElementById('coins').innerText = coins;
-  notify('Заявку на «' + title + '» прийнято!');
+  notify('Заявку на «' + title + '» прийнято! Напишіть у чат бота для отримання.');
 }
 
 function copyRef() {
